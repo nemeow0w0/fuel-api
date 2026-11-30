@@ -6,7 +6,7 @@ COPY package*.json ./
 
 COPY index.js ./
 
-ENV PORT 8987
+ENV PORT 8888
 
 HEALTHCHECK --interval=10s CMD wget -qO- http://localhost:8987/health || exit 1
 

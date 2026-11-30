@@ -7,7 +7,7 @@ import pg from "pg";
 
 const app = express();
 app.use(express.json());
-const PORT = process.env.PORT || 8789;
+const PORT = process.env.PORT || 8789; // มี env PORT → ใช้ค่านั้น, ไม่มี → 8789
 const HOST = process.env.HOST || "127.0.0.1"; // 0.0.0.0 = เปิดให้เครื่องอื่นในวง LAN เข้าได้, 127.0.0.1 = เฉพาะเครื่องนี้
 
 const SERVICE_NAME = process.env.SERVICE_NAME || "fuel-api";

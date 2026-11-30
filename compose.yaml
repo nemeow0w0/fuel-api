@@ -1,0 +1,31 @@
+services:
+  api:
+    image: fuel-cal-api:1.0
+    environment:
+      PGHOST: db
+      PGUSER: fuel
+      PGPASSWORD: ${PG_PASS}
+      PGDATABASE: fuel
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    ports:
+    - "127.0.0.1:8888:8888"
+
+  db:
+    build: .
+    image: postgres:18.6-alpine3.24
+    environment:
+      POSTGRES_USER: fuel
+      POSTGRES_PASSWORD: ${PG_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fuel"]
+      interval: 5s
+      retries: 5
+
+
+volumes:
+  pgdata:
