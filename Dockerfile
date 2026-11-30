@@ -1,6 +1,6 @@
 FROM node:26-alpine3.24
 
-WORKDIR ./
+WORKDIR /services
 
 COPY package*.json ./
 
@@ -12,4 +12,4 @@ HEALTHCHECK --interval=10s CMD wget -qO- http://localhost:8888/health || exit 1
 
 USER node
 
-CMD ["node", "server.js"]
+CMD ["node", "index.js"]
