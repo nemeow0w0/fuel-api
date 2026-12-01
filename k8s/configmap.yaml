@@ -4,5 +4,5 @@ metadata:
   name: fuel-config
   namespace: fuel
 data:
-  FUEL_PRICE_PER_LITER: "38"     
+  FUEL_PRICE_PER_LITER: "40"     
   SERVICE_NAME: "fuel-api"
