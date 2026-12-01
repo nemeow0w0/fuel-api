@@ -3,8 +3,6 @@
 REST API คำนวณปริมาณน้ำมันและค่าน้ำมันตามประเภทรถและระยะทาง และเก็บประวัติการคำนวณไว้ใน PostgreSQL
 สร้างด้วย Node.js + Express 5 รันได้ทั้งด้วย Docker Compose และ Kubernetes (k3s) มี CI ที่สแกนความปลอดภัยก่อน push image
 
-> ถ้าอยากเข้าใจว่าแต่ละไฟล์และแต่ละค่าที่ตั้งไว้ทำงานอย่างไร อ่านต่อที่ [docs/how-it-works.md](docs/how-it-works.md)
-
 ## ภาพรวม
 
 ```
@@ -432,6 +430,4 @@ fuel-api/
 │   ├── networkpolicy.yaml
 │   ├── rbac.yaml
 │   └── apparmor/fuel-db      # AppArmor profile ของ db
-└── docs/
-    └── how-it-works.md       # อธิบายการทำงานและทุกค่าที่ตั้ง
 ```
