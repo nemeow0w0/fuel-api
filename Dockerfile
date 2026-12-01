@@ -7,9 +7,10 @@ RUN npm ci --omit=dev && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/n
 
 COPY index.js ./
 
-ENV PORT 8888
+ENV PORT=8888
+ENV HOST=0.0.0.0
 
-HEALTHCHECK --interval=10s CMD wget -qO- http://localhost:8888/health || exit 1
+HEALTHCHECK --interval=10s CMD wget -qO- http://127.0.0.1:8888/health || exit 1
 
 USER node
 
