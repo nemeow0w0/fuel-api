@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    image: docker pull ghcr.io/nemeow0w0/fuel-api:5fbc2fd2750cdfbaa9d77c0cfa801ff98b36cabf # gitleaks:allow
+    image: ghcr.io/nemeow0w0/fuel-api:5fbc2fd2750cdfbaa9d77c0cfa801ff98b36cabf # gitleaks:allow
     environment:
       PGHOST: db
       PGUSER: fuel
