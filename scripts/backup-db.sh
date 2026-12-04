@@ -23,4 +23,4 @@ mv "$file.part" "$file"
 
 find "$backup_dir" -name "fuel-*.sql.gz" -mtime +"$keep_days" -delete
 
-echo "backup OK: $file  
+echo "backup OK: $file"   
