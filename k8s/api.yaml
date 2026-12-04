@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/nemeow0w0/fuel-api@sha256:6f43a7a160c3aefb5355f3e73cf70a4f104793baad658d2feb3fb65a7d64ff8f # gitleaks:allow
+          image: ghcr.io/nemeow0w0/fuel-api@sha256:5b80b778e5fcddbea7862334c6aa7ed316a72602a91a4e4e282c9ad5e1ca4588 # gitleaks:allow
           env:
             - name: PGHOST
               value: db
