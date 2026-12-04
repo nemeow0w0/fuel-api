@@ -328,17 +328,38 @@ K8s จะค่อยๆ เปลี่ยน api ทีละตัว ระ
 
 ### Backup / Restore (K8s)
 
-```bash
-kubectl exec deploy/db -n fuel -- pg_dump -U fuel -d fuel --clean --if-exists > ~/backups/fuel-k8s-$(date +%F).sql
-```
-
-Restore ต้องมี `-i` เพื่อส่งไฟล์เข้าไปใน pod (เปลี่ยนชื่อไฟล์ให้ตรง):
+Backup ด้วยสคริปต์ (รันบน lab01):
 
 ```bash
-kubectl exec -i deploy/db -n fuel -- psql -U fuel -d fuel < ~/backups/fuel-2026-12-01.sql
+./scripts/backup-db.sh
 ```
 
-ต้องใช้ `-U fuel` เพราะ db นี้ไม่มี user `postgres`
+ได้ไฟล์ `~/backups/fuel/fuel-YYYYMMDD-HHMMSS.sql.gz` (สิทธิ์ 600) และลบไฟล์ที่เก่ากว่า 7 วันให้เอง เปลี่ยนค่าได้ด้วย env `NAMESPACE`, `BACKUP_DIR`, `KEEP_DAYS`
+
+ซ้อม restore ลงฐานข้อมูลแยก `fuel_restore` (ไม่แตะข้อมูลจริง):
+
+```bash
+latest=$(ls -1t ~/backups/fuel/fuel-*.sql.gz | head -1)
+kubectl exec deploy/db -n fuel -- psql -U fuel -d postgres -c "CREATE DATABASE fuel_restore"
+zcat "$latest" | kubectl exec -i deploy/db -n fuel -- psql -U fuel -d fuel_restore -v ON_ERROR_STOP=1 -q
+```
+
+เทียบจำนวนแถว**ทุกตาราง** (`vehicles`, `trips`) ระหว่าง `-d fuel` กับ `-d fuel_restore` ต้องเท่ากัน:
+
+```bash
+kubectl exec deploy/db -n fuel -- psql -U fuel -d fuel_restore -tAc "SELECT count(*) FROM trips"
+```
+
+เสร็จแล้วลบทิ้ง:
+
+```bash
+kubectl exec deploy/db -n fuel -- psql -U fuel -d postgres -c "DROP DATABASE fuel_restore"
+```
+
+- restore ต้องมี `-i` ถ้าลืม จะได้ exit 0 แต่ไม่มีข้อมูลเข้าไปเลย
+- ต้องใช้ `-U fuel` เพราะ db นี้ไม่มี user `postgres`
+- กู้ของจริง (⚠️ ยังไม่ได้ซ้อม): scale api เป็น 0 → `DROP DATABASE fuel` แล้ว `CREATE DATABASE fuel` → restore แบบด้านบนแต่ใช้ `-d fuel` → scale api กลับเป็น 2
+- ⚠️ backup อยู่บนเครื่องเดียวกับ db ถ้าเครื่องพังจะหายไปด้วยกัน
 
 ## การทดสอบ
 
@@ -369,6 +390,15 @@ kubectl exec -i deploy/db -n fuel -- psql -U fuel -d fuel < ~/backups/fuel-2026-
 | ย้ายข้อมูล | restore ไฟล์ backup จาก compose เข้า K8s | trip เดิมจาก compose กลับมาครบ ✅ |
 | แบ่งงาน | เรียก `/` ผ่าน Service 6 ครั้ง | เห็น hostname 2 ชื่อ ✅ |
 | ซ่อมตัวเอง | ลบ api pod 1 ตัว | สร้างตัวใหม่ให้เอง Service ยังตอบได้ ✅ |
+
+### Backup (ผลจริง 2026-12-04)
+
+| ทดสอบ | ผลที่ได้ |
+|---|---|
+| `./scripts/backup-db.sh` | `backup OK`, ไฟล์ `-rw-------`, มีข้อมูลรถและ trip จริง ✅ |
+| `NAMESPACE=wrong ./scripts/backup-db.sh` | exit 1, ไม่มีไฟล์ใหม่และไม่มี `.part` ค้าง ✅ |
+| ไฟล์ปลอมอายุ 10 วัน แล้วรันสคริปต์ | ไฟล์ปลอมถูกลบ ✅ |
+| ซ้อม restore ลง `fuel_restore` | `vehicles` 2/2, `trips` 2/2, ใช้เวลา 0.14 วินาที ✅ |
 
 คำสั่งทดสอบ NetworkPolicy (สร้าง pod ชั่วคราวใน `default` แล้วลบทิ้งเองเมื่อจบ):
 
@@ -422,6 +452,8 @@ fuel-api/
 ├── compose.yaml              # รัน api + db ด้วย Docker Compose
 ├── ecosystem.config.cjs      # ตั้งค่า PM2 (รันแบบไม่ใช้ Docker)
 ├── .github/workflows/ci.yml  # CI: gitleaks → build → trivy → push
+├── .gitattributes            # ไฟล์ .sh ใช้ LF เสมอ
+├── scripts/backup-db.sh      # backup db จาก pod + ลบ backup เก่า
 ├── k8s/
 │   ├── namespace.yaml
 │   ├── configmap.yaml
